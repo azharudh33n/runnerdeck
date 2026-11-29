@@ -1,0 +1,73 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "runnerdeck",
+  "version": "0.1.0",
+  "identifier": "dev.runnerdeck.app",
+  "build": {
+    "frontendDist": "../ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "runnerdeck",
+        "url": "index.html",
+        "width": 1000,
+        "height": 720,
+        "minWidth": 720,
+        "minHeight": 520,
+        "visible": false,
+        "center": true
+      },
+      {
+        "label": "popover",
+        "title": "runnerdeck",
+        "url": "popover.html",
+        "width": 360,
+        "height": 480,
+        "visible": false,
+        "decorations": false,
+        "resizable": false,
+        "skipTaskbar": true,
+        "alwaysOnTop": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "msi",
+      "nsis"
+    ],
+    "shortDescription": "Run GitHub Actions runners in Docker and give your PC priority when you need it",
+    "category": "DeveloperTool",
+    "license": "MIT",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "wix": {
+        "upgradeCode": "CBEB868E-B45C-404C-9FBC-602343F1FAC2",
+        "bannerPath": "installer/wix-banner.bmp",
+        "dialogImagePath": "installer/wix-dialog.bmp"
+      },
+      "nsis": {
+        "installerIcon": "icons/icon.ico",
+        "headerImage": "installer/nsis-header.bmp",
+        "sidebarImage": "installer/nsis-sidebar.bmp",
+        "installMode": "currentUser"
+      }
+    },
+    "publisher": "runnerdeck",
+    "copyright": "Copyright (c) 2026 runnerdeck contributors. MIT License.",
+    "homepage": "https://github.com/azharudh33n/runnerdeck",
+    "longDescription": "runnerdeck runs ephemeral GitHub Actions runners in Docker Desktop and throttles or pauses them when you play a game or need your PC."
+  }
+}

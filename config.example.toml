@@ -1,0 +1,61 @@
+# runnerdeck configuration.
+# Location: %APPDATA%\runnerdeck\config.toml
+# The tray app writes this file when you save settings. You can also edit
+# it by hand and run `runnerdeck config reload`.
+
+# Profile to use when no schedule rule matches.
+profile = "balanced"
+
+[github]
+# GitHub App ID. See docs/github-app.md.
+app_id = 123456
+# Set ONE of these two.
+organization = "your-org"
+# repository = "owner/name"
+# Leave empty to use the key stored with `runnerdeck key import <file.pem>`.
+# private_key_path = 'C:\keys\app.pem'
+runner_group = "Default"
+# Runner names start with this label. Workflows can use it in runs-on.
+host_label = "my-pc"
+labels = ["homelab"]
+api_url = "https://api.github.com"
+
+[runner]
+image = "runnerdeck-job:local"
+network = "runnerdeck_jobs"
+privileged = true
+pids_limit = 32768
+shm_size_mb = 2048
+jit_env = "JIT_CONFIG"
+
+[profiles.light]
+slots = 2
+cpus_per_job = 4
+memory_gb = 8
+
+[profiles.balanced]
+slots = 3
+cpus_per_job = 8
+memory_gb = 16
+
+[profiles.full]
+slots = 4
+cpus_per_job = 8
+memory_gb = 16
+
+[game]
+# CPUs each running job keeps in Game mode.
+cpus_per_job = 2
+auto_detect = true
+detect_fullscreen = true
+processes = ["cs2.exe", "valorant.exe"]
+enter_after_secs = 10
+exit_after_secs = 60
+pause_new_jobs = true
+
+# Full speed overnight, every day.
+[[schedule]]
+start = "01:00"
+end = "08:00"
+profile = "full"
+days = []

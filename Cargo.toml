@@ -1,0 +1,10 @@
+[workspace]
+resolver = "2"
+members = ["crates/engine", "crates/cli", "app/src-tauri"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/azharudh33n/runnerdeck"
+authors = ["runnerdeck contributors"]

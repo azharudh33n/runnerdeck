@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>runnerdeck</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="dashboard.js"></script>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand"><img src="icon.png" alt="">runnerdeck</div>
+    <div class="seg" id="modes" role="group" aria-label="Mode">
+      <button data-mode="work" class="work">Work</button>
+      <button data-mode="game" class="game">Game</button>
+      <button data-mode="paused" class="paused">Paused</button>
+    </div>
+    <select id="pauseFor" aria-label="Pause for">
+      <option value="">Pause for…</option>
+      <option value="1800">30 minutes</option>
+      <option value="3600">1 hour</option>
+      <option value="7200">2 hours</option>
+      <option value="14400">4 hours</option>
+    </select>
+    <div class="spacer"></div>
+    <div class="chips" id="chips"></div>
+  </header>
+  <nav class="tabs" id="tabs">
+    <button data-tab="jobs" class="on">Jobs</button>
+    <button data-tab="profiles">Profiles</button>
+    <button data-tab="rules">Game &amp; schedule</button>
+    <button data-tab="settings">GitHub &amp; runner</button>
+    <button data-tab="wsl">WSL</button>
+    <button data-tab="events">Activity</button>
+  </nav>
+  <main>
+    <div id="problems"></div>
+
+    <section class="tab on" id="tab-jobs">
+      <div class="stats" id="stats"></div>
+      <div class="card">
+        <div class="head"><h2>Jobs</h2><span class="muted small" id="jobsNote"></span></div>
+        <div id="jobs"></div>
+      </div>
+    </section>
+
+    <section class="tab" id="tab-profiles">
+      <div class="card">
+        <div class="head">
+          <div><h2>Profiles</h2><p class="muted small">How many jobs run at once and how big each one is. Each job gets its own set of CPUs.</p></div>
+        </div>
+        <table>
+          <thead><tr><th>Name</th><th class="num">Slots</th><th class="num">CPUs per job</th><th class="num">Memory per job (GB)</th><th></th></tr></thead>
+          <tbody id="profileRows"></tbody>
+        </table>
+        <div class="row" style="margin-top:10px"><button id="addProfile">Add profile</button></div>
+        <div class="form" style="margin-top:16px">
+          <label class="k" for="defaultProfile">Default profile</label>
+          <select id="defaultProfile"></select>
+          <span class="hint">Used when no schedule rule matches and no profile is picked by hand.</span>
+          <label class="k" for="activeProfile">Use now</label>
+          <select id="activeProfile"></select>
+          <span class="hint">"Automatic" follows the default and the schedule.</span>
+        </div>
+        <div class="actions"><span class="msg" id="profilesMsg"></span><button class="primary" id="saveProfiles">Save profiles</button></div>
+      </div>
+    </section>
+
+    <section class="tab" id="tab-rules">
+      <div class="card">
+        <div class="head"><div><h2>Game mode</h2><p class="muted small">Game mode throttles running jobs to a few CPUs and, by default, takes no new jobs. Hotkey: Ctrl+Alt+G.</p></div></div>
+        <div class="form">
+          <label class="k">Auto game mode</label>
+          <label class="toggle"><input type="checkbox" id="g_auto"> Switch to Game mode by itself when a game runs</label>
+          <label class="k">Full-screen apps</label>
+          <label class="toggle"><input type="checkbox" id="g_full"> Count full-screen games, apps and presentations as games</label>
+          <label class="k" for="g_proc">Game programs</label>
+          <textarea id="g_proc" rows="4" placeholder="cs2.exe&#10;valorant.exe"></textarea>
+          <span class="hint">One program name per line. Matching ignores case and ".exe".</span>
+          <label class="k" for="g_cpus">CPUs per job in Game mode</label>
+          <input type="number" id="g_cpus" min="1" max="64" style="width:100px">
+          <label class="k">New jobs</label>
+          <label class="toggle"><input type="checkbox" id="g_pause"> Take no new jobs while Game mode is on</label>
+          <label class="k" for="g_enter">Start after (seconds)</label>
+          <input type="number" id="g_enter" min="0" style="width:100px">
+          <label class="k" for="g_exit">End after no game for (seconds)</label>
+          <input type="number" id="g_exit" min="0" style="width:100px">
+        </div>
+      </div>
+      <div class="card">
+        <div class="head"><div><h2>Schedule</h2><p class="muted small">Use another profile at set times, for example "full" overnight. Times are local. The first matching rule wins.</p></div></div>
+        <table>
+          <thead><tr><th>From</th><th>To</th><th>Profile</th><th>Days (empty = every day)</th><th></th></tr></thead>
+          <tbody id="ruleRows"></tbody>
+        </table>
+        <div class="row" style="margin-top:10px"><button id="addRule">Add rule</button></div>
+        <div class="actions"><span class="msg" id="rulesMsg"></span><button class="primary" id="saveRules">Save</button></div>
+      </div>
+    </section>
+
+    <section class="tab" id="tab-settings">
+      <div class="card">
+        <div class="head"><div><h2>GitHub App</h2><p class="muted small">runnerdeck registers single-use runners through a GitHub App. See the README for how to create one.</p></div></div>
+        <div class="form">
+          <label class="k" for="s_app">App ID</label>
+          <input type="number" id="s_app" min="0" style="width:160px">
+          <label class="k" for="s_scope">Runners belong to</label>
+          <div class="row">
+            <select id="s_scope"><option value="organization">Organization</option><option value="repository">Repository</option></select>
+            <input id="s_owner" placeholder="acme  or  owner/repo" style="flex:1">
+          </div>
+          <label class="k" for="s_group">Runner group</label>
+          <input id="s_group" style="width:240px">
+          <span class="hint">Organizations only. Use a group that private repositories use, never public ones.</span>
+          <label class="k" for="s_host">Computer label</label>
+          <input id="s_host" style="width:240px">
+          <span class="hint">Runner names start with it, and workflows can target it with runs-on.</span>
+          <label class="k" for="s_labels">More labels</label>
+          <input id="s_labels" placeholder="homelab, gpu">
+          <label class="k" for="s_api">API URL</label>
+          <input id="s_api">
+          <span class="hint">Change only for GitHub Enterprise Server.</span>
+          <label class="k">Private key</label>
+          <div>
+            <div class="row"><input type="file" id="s_keyfile" accept=".pem"><span class="small" id="s_keystate"></span></div>
+          </div>
+          <span class="hint">The key is encrypted for your Windows user (DPAPI). You can delete the .pem file afterwards.</span>
+        </div>
+        <div class="actions"><span class="msg" id="ghMsg"></span><button id="testGh">Test connection</button><button class="primary" id="saveGh">Save</button></div>
+      </div>
+      <div class="card">
+        <div class="head"><h2>Runner container</h2></div>
+        <div class="form">
+          <label class="k" for="r_image">Job image</label>
+          <input id="r_image">
+          <span class="hint">Build it from job-image/ in the repository: docker build -t runnerdeck-job:local job-image</span>
+          <label class="k" for="r_net">Docker network</label>
+          <input id="r_net" style="width:240px">
+          <label class="k">Own Docker engine per job</label>
+          <label class="toggle"><input type="checkbox" id="r_priv"> Run job containers privileged (needed for Docker inside jobs)</label>
+        </div>
+        <div class="actions"><span class="msg" id="runnerMsg"></span><button class="primary" id="saveRunner">Save</button></div>
+      </div>
+      <div class="card">
+        <div class="head"><h2>App</h2></div>
+        <div class="form">
+          <label class="k">Start with Windows</label>
+          <label class="toggle"><input type="checkbox" id="a_autostart"> Start runnerdeck in the tray when I sign in</label>
+          <label class="k">Config file</label>
+          <span class="mono" id="a_path"></span>
+          <label class="k">Logs</label>
+          <div><button id="a_logs">Open logs folder</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab" id="tab-wsl">
+      <div class="card">
+        <div class="head"><div><h2>WSL limits</h2><p class="muted small">Docker Desktop runs jobs in the WSL virtual machine. These limits keep CPUs and memory free for Windows.</p></div></div>
+        <div id="wslInfo" class="muted small" style="margin-bottom:10px"></div>
+        <table class="compare">
+          <thead><tr><th>Setting</th><th>Now</th><th>Suggested</th><th>New value</th></tr></thead>
+          <tbody id="wslRows"></tbody>
+        </table>
+        <div class="banner info" style="margin-top:14px">Changes take effect after <span class="mono">wsl --shutdown</span>. That stops Docker Desktop and every running job, so run it when no jobs run. Saving backs up the old file first.</div>
+        <div class="actions"><span class="msg" id="wslMsg"></span><button id="wslUseSuggested">Use suggested</button><button class="primary" id="wslSave">Save .wslconfig</button></div>
+      </div>
+    </section>
+
+    <section class="tab" id="tab-events">
+      <div class="card">
+        <div class="head"><h2>Activity</h2><div class="spacer"></div><button id="e_logs">Open logs folder</button></div>
+        <ul class="events" id="events"></ul>
+      </div>
+      <div class="card">
+        <div class="head"><h2>Finished jobs</h2></div>
+        <div id="history"></div>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

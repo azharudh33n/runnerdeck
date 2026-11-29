@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>runnerdeck</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="popover.js"></script>
+</head>
+<body class="pop">
+<div class="pop-wrap">
+  <div class="pop-head">
+    <div class="row"><strong>runnerdeck</strong><span id="state"></span></div>
+    <div class="sub muted small" id="sub"></div>
+  </div>
+  <div class="pop-modes">
+    <div class="seg" id="modes" role="group" aria-label="Mode">
+      <button data-mode="work" class="work">Work</button>
+      <button data-mode="game" class="game">Game</button>
+      <button data-mode="paused" class="paused">Paused</button>
+    </div>
+  </div>
+  <div class="pop-jobs" id="jobs"></div>
+  <div class="pop-foot">
+    <button id="dash">Dashboard</button>
+    <button id="settings">Settings</button>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,6 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Test-only RSA key used by unit tests"
+paths = ['''crates/engine/tests/data/test-key\.pem''']

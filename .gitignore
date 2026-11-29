@@ -1,0 +1,10 @@
+/target/
+app/src-tauri/target/
+app/src-tauri/gen/
+*.pem
+!crates/engine/tests/data/test-key.pem
+*.dpapi
+.env
+*.log
+config.toml
+!config.example.toml

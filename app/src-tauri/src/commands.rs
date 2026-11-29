@@ -152,7 +152,7 @@ pub struct WslView {
 }
 
 #[tauri::command]
-pub fn wsl_get(state: State<'_, AppState>) -> CmdResult<WslView> {
+pub async fn wsl_get(state: State<'_, AppState>) -> CmdResult<WslView> {
     let path = wslconfig::default_path();
     let ini = wslconfig::load(&path).map_err(err)?;
     let threads = std::thread::available_parallelism()

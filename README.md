@@ -113,7 +113,8 @@ To run without the tray (for example on a server), use
 
 Settings are in `%APPDATA%\runnerdeck\config.toml`. The dashboard edits
 this file. See [config.example.toml](config.example.toml) for every
-option. Logs are in `%LOCALAPPDATA%\runnerdeck\logs`.
+option. Logs, job history and the stored key are in
+`%LOCALAPPDATA%\dev.runnerdeck.app`.
 
 ## Build from source
 

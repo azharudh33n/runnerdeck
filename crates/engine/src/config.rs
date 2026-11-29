@@ -295,11 +295,16 @@ pub fn config_dir() -> PathBuf {
         .join("runnerdeck")
 }
 
-/// `%LOCALAPPDATA%\runnerdeck` (local): logs, history, key.
+/// Folder name for local data. It is the app's bundle identifier, so it is
+/// never the install folder (`%LOCALAPPDATA%\runnerdeck`), and the
+/// uninstaller's "delete app data" option removes it.
+pub const DATA_DIR_NAME: &str = "dev.runnerdeck.app";
+
+/// `%LOCALAPPDATA%\dev.runnerdeck.app` (local): logs, history, key.
 pub fn data_dir() -> PathBuf {
     dirs::data_local_dir()
         .unwrap_or_else(|| PathBuf::from("."))
-        .join("runnerdeck")
+        .join(DATA_DIR_NAME)
 }
 
 pub fn default_config_path() -> PathBuf {
@@ -355,6 +360,13 @@ mod tests {
         cfg.github.app_id = 7;
         cfg.save(&path).unwrap();
         assert_eq!(Config::load(&path).unwrap(), cfg);
+    }
+
+    #[test]
+    fn data_dir_is_not_the_install_folder() {
+        // The installer puts the app in %LOCALAPPDATA%\runnerdeck.
+        assert!(data_dir().ends_with(DATA_DIR_NAME));
+        assert_ne!(data_dir().file_name().unwrap(), "runnerdeck");
     }
 
     #[test]

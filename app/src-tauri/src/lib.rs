@@ -75,18 +75,30 @@ fn toggle_popover(app: &AppHandle) {
 }
 
 /// Rebuilds the tray when what it shows changed (or `force`).
+///
+/// Never holds a lock while it touches the tray: tray calls from other
+/// threads wait for the main thread, and the main thread can be waiting in
+/// this function too. The update is queued on the main thread instead.
 pub fn refresh_tray(app: &AppHandle, force: bool) {
     let state = app.state::<AppState>();
     let st = state.engine.status();
     let v = tray::view(app, &st);
-    let mut last = state.last_view.lock().unwrap();
-    if !force && last.as_ref() == Some(&v) {
-        return;
+    {
+        let mut last = state.last_view.lock().unwrap_or_else(|e| e.into_inner());
+        if !force && last.as_ref() == Some(&v) {
+            return;
+        }
+        *last = Some(v.clone());
     }
-    if let Err(e) = tray::apply(app, &v) {
-        tracing::warn!("tray update: {e}");
+    let handle = app.clone();
+    let queued = app.run_on_main_thread(move || {
+        if let Err(e) = tray::apply(&handle, &v) {
+            tracing::warn!("tray update: {e}");
+        }
+    });
+    if let Err(e) = queued {
+        tracing::warn!("tray update not queued: {e}");
     }
-    *last = Some(v);
 }
 
 /// Quits the app. With `stop_jobs`, first pauses so waiting runners are

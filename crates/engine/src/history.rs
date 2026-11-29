@@ -1,4 +1,4 @@
-//! Finished jobs, kept as JSON lines in `%LOCALAPPDATA%\runnerdeck\history.jsonl`.
+//! Finished jobs, kept as JSON lines in `%LOCALAPPDATA%\dev.runnerdeck.app\history.jsonl`.
 
 use std::io::Write;
 use std::path::{Path, PathBuf};
